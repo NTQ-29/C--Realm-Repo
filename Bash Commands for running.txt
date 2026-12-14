@@ -1,0 +1,20 @@
+Bash Commands for running Visuals in C++ with Ray Lib Header File:
+
+# 1. Update package list and install graphics/build dependencies
+sudo apt-get update && sudo apt-get install -y build-essential git cmake libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
+
+# 2. Clone and build raylib
+git clone --depth 1 https://github.com
+cd raylib/src
+make PLATFORM=PLATFORM_DESKTOP
+
+# 3. Install raylib.h and the compiled library into system folders (/usr/local/)
+sudo make install
+
+# 4. Return to your project folder
+cd ../..
+
+__________________________________________________________
+Step 2:
+
+
