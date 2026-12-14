@@ -1,0 +1,122 @@
+My Code for the 2D Universal Gravitation Project for Newton! 
+
+#include "raylib.h" //h--> means header files | table of contents for files | raylib=graphics
+#include <vector>   // ""<-- look in local folder | <> built-in system and std libraries
+#include <cmath>    // math header file for C++
+#include <iostream> // standard input/output stream of data 
+
+struct PlanetBuilder {  // structs = OOP or classes for like-minded variables/functions
+                        // calling it PlanetBuilder = everything encompassing a planet
+    Vector2 position;   // x & y coordinates within space --> position
+    Vector2 velocity;   // the speed m/s 
+    Vector2 acceleration; // how hard is gravity pulling??
+    float mass;         // mass determines gravity w/ Newton's Law of Universal Gravitation
+    float radius;       // "center to the edge" | it gives the circle size for balance 
+    Color color;        // using floats here for precision purposes! doubles would skew data b/t G formula
+};                      //color-->what color will the planet be??
+
+int main() {
+const int screenWidth = 1000;
+const int screenHeight = 800; 
+InitWindow(screenWidth, screenHeight, "2D-Newton-Gravitational-Simulation");
+    SetTargetFPS(60);     //InitWindow-->creating a graphic window with rendered images
+                          //FPS->Frames-per-second | how many pages to see within a time frame
+// We're building Scaled Constants b/c to fit massive objects into readable size
+const float Gravity = 150.0f; //stores in compilers memory -f--> single-precision float
+const float softening = 25.0f; //softening--> avoiding infinity upon collision
+const float dt = 0.016f;  // fixed time steps | changes in time (~60FPS)
+
+std::vector<PlanetBuilder> Planets; //here, we're calling our PlanetBuilder to have a resizable array
+
+// 1. We're going to create a massive star in the center for planets to orbit
+Vector1 center = { screenWidth / 2.0f, screenHeight / 2.0f };
+Planets.push_back({center, {0.0f, 0.0f}, {0.0f, 0.0f}, 2000.0f, 14.0f, LIGHTGREY}); //add some PLATINUM
+// .push_back() adds elements to the dynamic array | similar to .append()methods in Python for lists
+
+// 2. Creating 150 orbiting objects in a circle or disk shape
+for (int i = 0; i < 150; i++) {
+    float angle = GetRandomValue(0, 360) * DEG2RAD: //raylib has a library for random values between a range
+    float dist = GetRandomValue(80, 350); //right below 360
+    
+    Vector2 position = {
+        center.x + cosf(angle) * dist,
+        center.y + sinf(angle) * dist// DE2GRAD-->converts angles to radians (edges to the center)
+};
+
+// Now, we're calculating orbital speed around an ellipses
+// Velocity = squareRoot(Gravity*Mass/Radius)
+float speed = sqrtf((Gravity * Planets[0].mass) / dist);
+
+// Velocity vector is perpendicular or orthogonal to the radius vector
+// for circular orbit
+Vector2 velocity = {
+    -sinf(angle) * speed, //sin0=opposite/hyp. --> (-) downward angle for speed
+    cosf(angle) * speed   //cos0=adjacent/hyp -->  sinf & cosf are built-in C++ functions from math headers
+
+};
+
+float mass = GetRandomValue(1, 8);
+float radius = 1.5f + (mass * 0.4f);
+Color color = (i % 2 == 0) ? SKYBLUE: RAYWHITE; //gives the image some color
+
+Planets.push_back({position, velocity, {0.0f, 0.0f}, mass, radius, color});
+}
+
+while (!WindowShouldClose()) { //keeps main window open b/c user hasn't closed it yet 
+                              //built-in ray function--> returns booleans for if user is done or not
+    // ---The PHYSICS ----    //while loops (if a condition is true, keep executing. Break when done!)
+    // We need to reset the acclerations here
+    for (auto& p : Planets {
+        p.acceleration = { 0.0f, 0.0f }; //built-in function to have compiler to auto figure out the data type based on assigned value
+    }
+
+ // Calculate two Gravitational Forces (0(N^2)-->Quadratic Time Complexity 0(N^2)
+ // Big O Notation for how values exponentially grow according to the square of the input size(N)
+ for (size_t i = 0; i < Planets.size(); i++) { //built-in C++ library | returns the exact # of elements inside the dynamic array
+     for (size_t j = i +1; j < Planets.size(); j++) { // size_t > unsigned integer type (0 to 1) --> can't be negative for two objects bouncing off
+         float dx = Planets[j].position.x - Planets[i].position.x;
+         float dy = Planets[j].position.y - Planets[i].position.y;
+         float distSq = dx * dx + dy * dy + softening;
+         float dist = sqrtf(distSq);
+   
+        // unit direction vector --> shows which way something is going w/o size or scale -> we're try to find the net vector for acceleration
+        float forceOverDist = (Gravity * Planets[i].mass * Planets[j].mass) / (distSq * dist);
+
+        float fx = forceOverDist * dx; //Newton's Gravitational Force Formula //watch the extra D
+        float fy = forceOverDist * dy; 
+         
+        // Newton's 3rd Law: "every action has a reaction"--> force A pushes/pulls B, B will give the same push/pull back
+        
+        Planets[i].acceleration.x += fx / Planets[i].mass;
+        Planets[i].acceleration.y += fy / Planets[i].mass;
+
+        Planets[j].acceleration.x -= fx / Planets[j].mass;
+        Planets[j].acceleration.y -= fy / Planets[j].mass;
+         
+        } 
+    }
+       
+    // Symlectic Euler-->bounded energy in physics | iterative step feeding new output into old values
+    for (auto& p: Planets) {
+        p.velocity.x += p.acceleration.x * dt;
+        p.velocity.y += p.acceleration.y * dt;
+
+        p.position.x += p.velocity.x * dt;
+        p.position.y += p.velocity.y * dt;
+    }
+}
+    //---RENDERING--->turning raw data into pictures within the UI | called text rendering 
+    BeginDrawing(); //allows user to draw images, text, and pics on a screen
+    ClearBackground(BLACK); //turning it into a blackboard
+
+    for (const auto& p: bodies) { //auto w/o & = makes a copy of the value | auto&-->compiler registers aliases  
+        DrawCircleV(p.position, p.radius, p.color);
+    }
+
+    DrawFPS(10, 10); //Frames-per-second **Remember
+    EndDrawing(); //finishes the drawing 
+
+}
+
+CloseWindow();
+return 0;
